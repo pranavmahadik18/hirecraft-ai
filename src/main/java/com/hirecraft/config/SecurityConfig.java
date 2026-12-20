@@ -45,7 +45,12 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource(@Value("${hirecraft.client-origin}") String origin) {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(java.util.List.of(origin));
+        java.util.List<String> origins = java.util.Arrays.stream(origin.split(","))
+                .map(String::trim)
+                .map(value -> value.replaceAll("/+$", ""))
+                .filter(value -> !value.isEmpty())
+                .toList();
+        configuration.setAllowedOrigins(origins);
         configuration.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(java.util.List.of("Authorization", "Content-Type"));
         configuration.setExposedHeaders(java.util.List.of("Content-Disposition"));
